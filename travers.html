@@ -1,80 +1,712 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head>
-<meta charset="UTF-8">
-<title>Traverse BM P</title>
-<style>
-body{background:#f1f5f9;font-family:Tahoma;padding:10px;margin:0}
-.card{background:#fff;padding:12px;border-radius:12px;max-width:1100px;margin:auto}
-h1{text-align:center;color:#1F4E79;font-size:22px}
-h2{background:#1F4E79;color:#fff;padding:12px;border-radius:10px;text-align:center}
-.warn{background:#FEE2E2;border:2px solid #DC2626;color:#DC2626;padding:13px;border-radius:12px;text-align:center;font-weight:800;font-size:16px;line-height:1.8}
-table{width:100%;border-collapse:collapse;display:block;overflow-x:auto;white-space:nowrap}
-th{background:#1F4E79;color:#fff;padding:10px;font-size:16px}
-td{border:1px solid #ddd;padding:6px;text-align:center}
-input{width:100%;min-width:150px;padding:14px 10px;text-align:center;border:2px solid #ccc;border-radius:10px;font-size:17px;font-weight:700}
-input::placeholder{color:#aaa;font-size:13px;font-weight:400}
-button{padding:12px 16px;border:none;border-radius:10px;font-weight:800;cursor:pointer;font-size:15px}
-.calc{width:100%;background:#1F4E79;color:#fff;padding:15px;font-size:19px;margin-top:14px}
-.add{background:#2563eb;color:#fff}
-.s{background:#16a34a;color:#fff}
-.res{display:none;background:#ECFDF5;border:2px solid #16a34a;padding:12px;border-radius:10px;margin-top:10px;font-size:15px;line-height:1.9}
-.type{display:flex;gap:10px;margin:10px 0}
-.type button{flex:1;padding:14px;font-size:17px;border:2px solid #1F4E79;background:#fff;color:#1F4E79}
-.type button.a{background:#1F4E79;color:#fff}
-.type2 button{border-color:#15803d;color:#15803d}
-.type2 button.a{background:#15803d;color:#fff}
-.imp{border:2px dashed #1F4E79;border-radius:12px;padding:14px;text-align:center;background:#EFF6FF}
-#fi{display:none}
-#log{font-size:13px;background:#F0FDF4;padding:8px;border-radius:8px;margin-top:8px;display:none}
-</style></head>
-<body><div class="card">
-<h1>📐 الترافيرس </h1>
-<div class="warn">⚠ تنبيه: في حالة استيراد ملفات جاهزة<br>يجب كتابة النقاط الاصلية تبدأ بـ BM<br>والنقاط المرصودة تبدأ بـ P</div>
-<div class="type"><button id="bO" class="a" onclick="setT('open')">مفتوح</button><button id="bC" onclick="setT('closed')">مغلق</button></div>
-<div class="type type2"><button id="mXY" class="a" onclick="setM('xy')">ترافيرس X Y</button><button id="mZ" onclick="setM('z')">ترافيرس المنسوب بس - Z فقط</button></div>
-<div class="imp"><button style="background:#1F4E79;color:#fff" onclick="document.getElementById('fi').click()">📂 الاستيراد من التوتال GSI / TXT / CSV / SDR</button><input type="file" id="fi" accept=".gsi,.txt,.csv,.sdr,.xyz,.dat" onchange="imp(event)"><div id="log"></div><p style="font-size:12px;color:#666">بعد الاستيراد دوس على زرار احسب اللي تحت</p></div><h2>شيت 1 - الاصلية BM</h2>
-<table><tr><th>اسم</th><th class="cX">X</th><th class="cY">Y</th><th class="cZ">Z - المنسوب</th></tr><tbody id="bm"></tbody></table>
-<button class="add" onclick="aBM()">+ زيادة BM</button>
-<h2>شيت 2 - المرصودة P</h2>
-<table><tr><th>#</th><th>اسم</th><th class="cX">X</th><th class="cY">Y</th><th class="cZ">Z - المنسوب</th></tr><tbody id="pp"></tbody></table>
-<button class="add" onclick="aP()">+ زيادة نقطة</button>
-<button class="add" onclick="aP5()">+ زيادة 5 نقاط</button>
-<span id="cnt"></span>
-<button class="calc" onclick="calc()">🔍 احسب</button>
-<div id="res" class="res"></div>
-<div id="out" style="display:none">
-<h2>شيت 3 - المصححة</h2>
-<table><tr><th>اسم</th><th class="cX">X جديد</th><th class="cY">Y جديد</th><th class="cZ">Z جديد - المنسوب</th></tr><tbody id="ob"></tbody></table>
-<button class="s" onclick="exp()">⬇ تصدير CSV</button>
-</div></div><script>
-let type='open',mode='xy';
-function setT(t){type=t;document.getElementById('bO').classList.toggle('a',t=='open');document.getElementById('bC').classList.toggle('a',t=='closed');}
-function setM(m){mode=m;document.getElementById('mXY').classList.toggle('a',m=='xy');document.getElementById('mZ').classList.toggle('a',m=='z');upd();}
-function upd(){let showX=mode=='xy',showZ=mode=='z';document.querySelectorAll('.cX').forEach(e=>e.style.display=showX?'':'none');document.querySelectorAll('.cY').forEach(e=>e.style.display=showX?'':'none');document.querySelectorAll('.cZ').forEach(e=>e.style.display=showZ?'':'none');document.querySelectorAll('td.cX,td.cY,td.cZ').forEach(e=>{if(e.classList.contains('cX')||e.classList.contains('cY'))e.style.display=showX?'':'none';if(e.classList.contains('cZ'))e.style.display=showZ?'':'none';});}function aBM(n,x,y,z){let t=document.getElementById('bm');let i=t.rows.length;let r=document.createElement('tr');r.innerHTML='<td><input placeholder="مثال BM1" value="'+(n||'BM'+(i+1))+'"></td><td class="cX"><input placeholder="500000.000" value="'+(x??'')+'"></td><td class="cY"><input placeholder="2700000.000" value="'+(y??'')+'"></td><td class="cZ"><input placeholder="10.000" value="'+(z??'')+'"></td>';t.appendChild(r);upd();}
-function aP(n,x,y,z){let t=document.getElementById('pp');let i=t.rows.length;let r=document.createElement('tr');r.innerHTML='<td>'+(i+1)+'</td><td><input placeholder="مثال P1" value="'+(n||'P'+(i+1))+'"></td><td class="cX"><input placeholder="500100.100" value="'+(x??'')+'"></td><td class="cY"><input placeholder="2700010.200" value="'+(y??'')+'"></td><td class="cZ"><input placeholder="10.500" value="'+(z??'')+'"></td>';t.appendChild(r);ren();upd();}
-function aP5(){for(let k=0;k<5;k++)aP();}
-function ren(){let r=document.getElementById('pp').rows;for(let i=0;i<r.length;i++)r[i].cells[0].textContent=i+1;document.getElementById('cnt').textContent=' عدد المرصودة: '+r.length;}
-function imp(e){let f=e.target.files[0];if(!f)return;let rd=new FileReader();rd.onload=function(){let pts=parse(rd.result);let l=document.getElementById('log');l.style.display='block';if(!pts.length){l.textContent='❌ مقدرتش اقرأ الملف - اتأكد ان الاصلية BM والمرصودة P';return;}let bms=pts.filter(p=>p[0].toUpperCase().startsWith('BM'));let ps=pts.filter(p=>!p[0].toUpperCase().startsWith('BM'));if(bms.length){document.getElementById('bm').innerHTML='';bms.forEach(p=>aBM(p[0],p[1],p[2],p[3]));}if(ps.length||bms.length>1){document.getElementById('pp').innerHTML='';ps.forEach(p=>aP(p[0],p[1],p[2],p[3]));if(bms.length>1)aP('P'+(ps.length+1),bms[bms.length-1][1],bms[bms.length-1][2],bms[bms.length-1][3]);}l.textContent='✅ قرأت '+pts.length+' نقطة | BM: '+bms.length+' | P: '+ps.length;};rd.readAsText(f);}
-function parse(t){let lines=t.split(/\r?\n/).map(l=>l.trim()).filter(l=>l);let pts=[];for(let line of lines){if(line.startsWith('#'))continue;let low=line.toLowerCase();if(low.startsWith('point')||low.startsWith('name'))continue;let parts=line.split(/[\s,;|]+/).filter(p=>p!=='');if(parts.length<3)continue;let nums=parts.filter(p=>!isNaN(parseFloat(p)));if(nums.length<2)continue;let x=parseFloat(nums[nums.length-3]||0),y=parseFloat(nums[nums.length-2]),z=parseFloat(nums[nums.length-1]);if(mode=='z'&&nums.length>=2){z=parseFloat(nums[nums.length-1]);x=0;y=0;}let name='P'+(pts.length+1);if(isNaN(parseFloat(parts[0])))name=parts[0];pts.push([String(name),x,y,z]);}return pts;}
-function getBM(){let r=document.getElementById('bm').rows,a=[];for(let i=0;i<r.length;i++){let n=r[i].cells[0].querySelector('input').value.trim();let x=parseFloat(r[i].cells[1].querySelector('input').value);let y=parseFloat(r[i].cells[2].querySelector('input').value);let z=parseFloat(r[i].cells[3].querySelector('input').value);if(n&&(!isNaN(x)||!isNaN(z)))a.push({n,x:isNaN(x)?0:x,y:isNaN(y)?0:y,z:isNaN(z)?0:z});}return a;}
-function getP(){let r=document.getElementById('pp').rows,a=[];for(let i=0;i<r.length;i++){let n=r[i].cells[1].querySelector('input').value.trim();let x=parseFloat(r[i].cells[2].querySelector('input').value);let y=parseFloat(r[i].cells[3].querySelector('input').value);let z=parseFloat(r[i].cells[4].querySelector('input').value);if(n&&(!isNaN(x)||!isNaN(z)))a.push({n,x:isNaN(x)?0:x,y:isNaN(y)?0:y,z:isNaN(z)?0:z});}return a;}function calc(){let b=getBM(),p=getP();if(b.length<1){alert('اكتب BM1 في شيت 1');return;}let s=b[0],e=(type=='open')?(b.length<2?null:b[b.length-1]):s;if(!e){alert('في المفتوح لازم BM1 و BM2');return;}let last=p[p.length-1];if(!last){alert('اكتب نقطة اخيرة في المرصودة');return;}let Ex=last.x-e.x,Ey=last.y-e.y,Ez=last.z-e.z,n=p.length;let d=document.getElementById('res');d.style.display='block';let o=document.getElementById('ob');o.innerHTML='';window._L=[];if(mode=='xy'){let lin=Math.sqrt(Ex*Ex+Ey*Ey),dist=Math.sqrt((e.x-s.x)**2+(e.y-s.y)**2),pr=lin?Math.round(dist/lin):0;d.innerHTML='ترافيرس X Y - '+(type=='open'?'مفتوح':'مغلق')+' | من '+s.n+' لـ '+e.n+' | Ex='+Ex.toFixed(3)+' Ey='+Ey.toFixed(3)+'<br>الخطأ='+lin.toFixed(3)+' | الدقة 1:'+pr;p.forEach((q,i)=>{let nx=q.x-Ex*(i+1)/n,ny=q.y-Ey*(i+1)/n;window._L.push({n:q.n,x:nx,y:ny,z:q.z});o.innerHTML+='<tr><td><b>'+q.n+'</b></td><td class="cX">'+nx.toFixed(3)+'</td><td class="cY">'+ny.toFixed(3)+'</td><td class="cZ" style="display:none"></td></tr>';});}else{d.innerHTML='ترافيرس المنسوب Z بس - '+(type=='open'?'مفتوح':'مغلق')+' | من '+s.n+' لـ '+e.n+' | Ez='+Ez.toFixed(3)+' | توزيع على '+n+' نقطة';p.forEach((q,i)=>{let nz=q.z-Ez*(i+1)/n;window._L.push({n:q.n,x:q.x,y:q.y,z:nz});o.innerHTML+='<tr><td><b>'+q.n+'</b></td><td class="cX" style="display:none"></td><td class="cY" style="display:none"></td><td class="cZ">'+nz.toFixed(3)+'</td></tr>';});}document.getElementById('out').style.display='block';upd();}
-function exp(){if(!window._L){alert('احسب الاول');return;}let t=mode=='xy'?'Point,X,Y\n':'Point,Z\n';window._L.forEach(r=>t+=mode=='xy'?(r.n+','+r.x.toFixed(3)+','+r.y.toFixed(3)+'\n'):(r.n+','+r.z.toFixed(3)+'\n'));let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv'}));a.download='traverse.csv';a.click();}
-aBM('BM1','','','');aBM('BM2','','','');aP();aP();aP();upd();
-</script></body></html>
-<div style="text-align:center;margin-top:30px;padding:5px 0 10px;font-family:Tahoma;direction:rtl;background:#fff">
-<div style="border-top:1px solid #C9A227;border-bottom:1px solid #C9A227;padding:16px 10px;max-width:420px;margin:0 auto;background:#fff">
-<div style="font-size:11px;letter-spacing:4px;color:#C9A227;font-weight:700">E &nbsp; M</div>
-<div style="font-size:24px;font-weight:800;color:#111;margin:8px 0 4px"> ENG/ Ibrahim maher </div>
-<div style="width:45px;height:1px;background:#C9A227;margin:12px auto"></div>
-<div style="font-size:22px;font-weight:800;color:#111;direction:ltr">0561670806</div>
-<div style="margin-top:12px;display:flex;gap:10px;justify-content:center">
-<a href="tel:0561670806" style="text-decoration:none;background:#1F4E79;color:#fff;padding:10px 20px;border-radius:50px;font-size:14px;font-weight:800">اتصال</a>
-<a href="https://wa.me/966561670806" style="text-decoration:none;background:#25D366;color:#fff;padding:10px 20px;border-radius:50px;font-size:14px;font-weight:800">واتساب</a>
-</div>
-<div style="margin-top:16px;font-size:13px;color:#777;line-height:1.8">ادعوا لأبي بالرحمة والمغفرة<br>🤲 اللهم ارحمه واغفر له واجعل قبره روضة من رياض الجنة</div>
-</div>
-</div><div style="background:#FFF1F2;border:2px solid #DC2626;color:#DC2626;padding:13px;border-radius:12px;text-align:center;font-weight:800;font-size:15px;line-height:1.9;margin-top:10px">
-⚠ تنبيه: يجب مراجعة النقاط والتأكد منها في حالة استرداد الملف<br>
-أما إذا أدخلت النقاط بشكل يدوي، تأكد أن النقاط الأصلية تبدأ بـ BM<br>
-والنقاط المرصودة تبدأ بـ P لكي لا يخطئ البرنامج
-</div>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام ضبط الترافيرس المساحي  . </title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b1220;
+      --surface: #121c2e;
+      --surface-2: #18253d;
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --gold: #d4af37;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Cairo', sans-serif;
+      background: radial-gradient(circle at top right, #162642, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px 48px;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 800;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .seg-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: 'Cairo', sans-serif;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .seg-btn.active {
+      background: var(--primary);
+      color: #061322;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: 'Cairo', sans-serif;
+      font-weight: 700;
+      padding: 9px 15px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn:hover:not(:disabled) { border-color: var(--primary); }
+    .btn-primary { background: var(--primary); color: #061322; border-color: var(--primary); }
+    .btn-success { background: var(--ok); color: #052010; border-color: var(--ok); }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      filter: grayscale(0.7);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-header h2 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 800;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px;
+      text-align: center;
+    }
+
+    th {
+      background: var(--surface-2);
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    input.cell-input {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 7px;
+      padding: 7px 9px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.88rem;
+      text-align: center;
+    }
+
+    input.cell-input.name-input {
+      font-family: 'Cairo', sans-serif;
+      font-weight: 700;
+    }
+
+    input.cell-input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .del-btn {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      border-radius: 7px;
+      padding: 5px 10px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    #aiBox {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 22px;
+      margin-bottom: 20px;
+      line-height: 1.85;
+    }
+
+    #out {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    #res {
+      display: none;
+      background: var(--surface-2);
+      border-right: 4px solid var(--primary);
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-weight: 800;
+    }
+
+    .footer-card {
+      text-align: center;
+      margin-top: 32px;
+      padding: 16px;
+      background: #ffffff;
+      color: #111827;
+      border-radius: 16px;
+      max-width: 460px;
+      margin-left: auto;
+      margin-right: auto;
+      border-top: 3px solid var(--gold);
+      border-bottom: 3px solid var(--gold);
+    }
+
+    .footer-card .em {
+      font-size: 11px;
+      letter-spacing: 4px;
+      color: #b08b1e;
+      font-weight: 800;
+    }
+
+    .footer-card .name {
+      font-size: 22px;
+      font-weight: 800;
+      margin: 6px 0;
+    }
+
+    .footer-card .phone {
+      font-size: 20px;
+      font-weight: 800;
+      direction: ltr;
+      margin-bottom: 10px;
+    }
+
+    .footer-card .actions a {
+      display: inline-block;
+      text-decoration: none;
+      color: #fff;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      margin: 0 4px;
+    }
+
+    .footer-card .dua {
+      margin-top: 12px;
+      font-size: 13px;
+      color: #4b5563;
+      line-height: 1.8;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <div class="brand">
+        <h1>برنامج ضبط الترافيرس المساحي</h1>
+        <p id="modeDesc">الوضع الحالي: إحداثيات (X, Y) — ترافيرس مفتوح</p>
+      </div>
+
+      <div class="controls-row">
+        <div class="seg-group" role="group" aria-label="نوع الترافيرس">
+          <button type="button" class="seg-btn active" id="btnOpen" onclick="setType('open')">مفتوح (Open)</button>
+          <button type="button" class="seg-btn" id="btnClosed" onclick="setType('closed')">مقفول (Closed)</button>
+        </div>
+
+        <div class="seg-group" role="group" aria-label="نوع الرصد">
+          <button type="button" class="seg-btn active" id="btnXY" onclick="setMode('xy')">إحداثيات (X, Y)</button>
+          <button type="button" class="seg-btn" id="btnZ" onclick="setMode('z')">منسوب (Z)</button>
+        </div>
+
+        <button type="button" class="btn" onclick="fillSample()">بيانات تجريبية</button>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <h2>النقاط الأصلية الثابتة (Benchmarks)</h2>
+          <button type="button" class="btn" onclick="aBM('', '', '', '')">+ إضافة نقطة ثابتة</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 22%;">اسم النقطة</th>
+              <th class="col-xy">Easting (X)</th>
+              <th class="col-xy">Northing (Y)</th>
+              <th class="col-z" style="display:none;">Elevation (Z)</th>
+              <th style="width: 12%;">حذف</th>
+            </tr>
+          </thead>
+          <tbody id="bmBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>النقاط المرصودة (Observed Traverse)</h2>
+          <button type="button" class="btn" onclick="aP('', '', '', '')">+ إضافة نقطة مرصودة</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 22%;">اسم النقطة</th>
+              <th class="col-xy">Easting (X)</th>
+              <th class="col-xy">Northing (Y)</th>
+              <th class="col-z" style="display:none;">Elevation (Z)</th>
+              <th style="width: 12%;">حذف</th>
+            </tr>
+          </thead>
+          <tbody id="pBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="action-bar">
+      <button type="button" class="btn" onclick="smartCheck()">1. فحص البيانات</button>
+      <button type="button" class="btn btn-primary" id="btnCalc" onclick="calc()" disabled>2. احسب وصحّح (Calculate)</button>
+      <button type="button" class="btn btn-success" id="btnExp" onclick="exp()" disabled>3. تصدير CSV (X, Y أو Z)</button>
+    </div>
+
+    <div id="aiBox"></div>
+
+    <div id="out">
+      <div id="res"></div>
+      <table>
+        <thead>
+          <tr>
+            <th>اسم النقطة</th>
+            <th class="cX">X المصحح</th>
+            <th class="cY">Y المصحح</th>
+            <th class="cZ" style="display:none;">Z المصحح</th>
+          </tr>
+        </thead>
+        <tbody id="ob"></tbody>
+      </table>
+    </div>
+
+    <div class="footer-card">
+      <div class="em">E M</div>
+      <div class="name"> Eng/ Ibrahim maher </div>
+      <div class="phone">0561670806</div>
+      <div class="actions">
+        <a href="tel:0561670806" style="background:#1F4E79;">اتصال</a>
+        <a href="https://wa.me/966561670806" target="_blank" rel="noopener" style="background:#25D366;">واتساب</a>
+      </div>
+      <div class="dua">
+        ادعوا لأبي بالرحمة والمغفرة<br />
+        اللهم ارحمه واغفر له واجعل قبره روضة من رياض الجنة
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let type = 'open'; // 'open' | 'closed'
+    let mode = 'xy';   // 'xy' | 'z'
+    let isCheckValid = false;
+
+    function lockCalc() {
+      isCheckValid = false;
+      document.getElementById('btnCalc').disabled = true;
+      document.getElementById('btnExp').disabled = true;
+    }
+
+    function setType(newType) {
+      type = newType;
+      document.getElementById('btnOpen').classList.toggle('active', type === 'open');
+      document.getElementById('btnClosed').classList.toggle('active', type === 'closed');
+      lockCalc();
+      upd();
+    }
+
+    function setMode(newMode) {
+      mode = newMode;
+      document.getElementById('btnXY').classList.toggle('active', mode === 'xy');
+      document.getElementById('btnZ').classList.toggle('active', mode === 'z');
+      lockCalc();
+      upd();
+    }
+
+    function upd() {
+      const isXY = mode === 'xy';
+      document.querySelectorAll('.col-xy').forEach(el => el.style.display = isXY ? '' : 'none');
+      document.querySelectorAll('.col-z').forEach(el => el.style.display = isXY ? 'none' : '');
+      document.querySelectorAll('.in-xy').forEach(el => el.style.display = isXY ? '' : 'none');
+      document.querySelectorAll('.in-z').forEach(el => el.style.display = isXY ? 'none' : '');
+
+      const typeLabel = type === 'open' ? 'ترافيرس مفتوح (من أول ثابتة إلى آخر ثابتة)' : 'ترافيرس مقفول (العودة إلى أول نقطة ثابتة)';
+      const modeLabel = isXY ? 'إحداثيات (X, Y)' : 'ميزانية / منسوب (Z)';
+      document.getElementById('modeDesc').textContent = `الوضع الحالي: ${modeLabel} — ${typeLabel}`;
+    }
+
+    function removeRow(btn) {
+      btn.closest('tr').remove();
+      lockCalc();
+    }
+
+    function aBM(name = '', x = '', y = '', z = '') {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><input class="cell-input name-input bm-name" type="text" value="${name}" placeholder="BM1" oninput="lockCalc()" /></td>
+        <td class="in-xy"><input class="cell-input bm-x" type="number" step="any" value="${x}" placeholder="X" oninput="lockCalc()" /></td>
+        <td class="in-xy"><input class="cell-input bm-y" type="number" step="any" value="${y}" placeholder="Y" oninput="lockCalc()" /></td>
+        <td class="in-z" style="display:none;"><input class="cell-input bm-z" type="number" step="any" value="${z}" placeholder="Z" oninput="lockCalc()" /></td>
+        <td><button type="button" class="del-btn" onclick="removeRow(this)">×</button></td>
+      `;
+      document.getElementById('bmBody').appendChild(tr);
+      lockCalc();
+      upd();
+    }
+
+    function aP(name = '', x = '', y = '', z = '') {
+      const idx = document.querySelectorAll('#pBody tr').length + 1;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><input class="cell-input name-input p-name" type="text" value="${name || ('P' + idx)}" placeholder="P${idx}" oninput="lockCalc()" /></td>
+        <td class="in-xy"><input class="cell-input p-x" type="number" step="any" value="${x}" placeholder="X" oninput="lockCalc()" /></td>
+        <td class="in-xy"><input class="cell-input p-y" type="number" step="any" value="${y}" placeholder="Y" oninput="lockCalc()" /></td>
+        <td class="in-z" style="display:none;"><input class="cell-input p-z" type="number" step="any" value="${z}" placeholder="Z" oninput="lockCalc()" /></td>
+        <td><button type="button" class="del-btn" onclick="removeRow(this)">×</button></td>
+      `;
+      document.getElementById('pBody').appendChild(tr);
+      lockCalc();
+      upd();
+    }
+
+    function isFake(val) {
+      return val === null || val === undefined || Number.isNaN(val) || !Number.isFinite(val);
+    }
+
+    function getBM() {
+      const rows = [...document.querySelectorAll('#bmBody tr')];
+      return rows.map(r => ({
+        x: parseFloat(r.querySelector('.bm-x').value),
+        y: parseFloat(r.querySelector('.bm-y').value),
+        z: parseFloat(r.querySelector('.bm-z').value)
+      }));
+    }
+
+    function getP() {
+      const rows = [...document.querySelectorAll('#pBody tr')];
+      return rows.map(r => ({
+        x: parseFloat(r.querySelector('.p-x').value),
+        y: parseFloat(r.querySelector('.p-y').value),
+        z: parseFloat(r.querySelector('.p-z').value)
+      }));
+    }
+
+    function getNamesBM() {
+      return [...document.querySelectorAll('#bmBody .bm-name')].map((el, i) => el.value.trim() || ('BM' + (i + 1)));
+    }
+
+    function getNamesP() {
+      return [...document.querySelectorAll('#pBody .p-name')].map((el, i) => el.value.trim() || ('P' + (i + 1)));
+    }
+
+    function smartCheck() {
+      let b = getBM();
+      let p = getP();
+      let box = document.getElementById('aiBox');
+      box.style.display = 'block';
+      let m = [];
+
+      if (b.length < 1) {
+        m.push('❌ اكتب نقطة اصلية واحدة على الاقل');
+      }
+      if (type == 'open' && b.length < 2) {
+        m.push('❌ في المفتوح لازم نقطتين اصلية');
+      }
+      if (p.length < 1) {
+        m.push('❌ اكتب نقطة مرصودة واحدة على الاقل');
+      }
+
+      for (let i = 0; i < b.length; i++) {
+        let idx = i + 1;
+        if (mode == 'xy') {
+          if (b[i].x < 100000 || b[i].x > 900000) { m.push('❌ النقطة الاصلية رقم ' + idx + ' - الارقام غير صحيحه - X = ' + b[i].x); }
+          if (b[i].y < 1000000 || b[i].y > 3500000) { m.push('❌ النقطة الاصلية رقم ' + idx + ' - الارقام غير صحيحه - Y = ' + b[i].y); }
+          if (isFake(b[i].x) || isFake(b[i].y)) { m.push('❌ النقطة الاصلية رقم ' + idx + ' - الارقام غير صحيحه'); }
+        } else {
+          if (isFake(b[i].z)) { m.push('❌ النقطة الاصلية رقم ' + idx + ' - المنسوب غير صحيح'); }
+        }
+      }
+
+      for (let i = 0; i < p.length; i++) {
+        let idx = i + 1;
+        if (mode == 'xy') {
+          if (p[i].x < 100000 || p[i].x > 900000) { m.push('❌ النقطة المرصودة رقم ' + idx + ' - الارقام غير صحيحه - X = ' + p[i].x); }
+          if (p[i].y < 1000000 || p[i].y > 3500000) { m.push('❌ النقطة المرصودة رقم ' + idx + ' - الارقام غير صحيحه - Y = ' + p[i].y); }
+          if (isFake(p[i].x) || isFake(p[i].y)) { m.push('❌ النقطة المرصودة رقم ' + idx + ' - الارقام غير صحيحه'); }
+        } else {
+          if (isFake(p[i].z)) { m.push('❌ النقطة المرصودة رقم ' + idx + ' - المنسوب غير صحيح'); }
+        }
+      }
+
+      if (b.length >= 2 && b[0].x == b[1].x && b[0].y == b[1].y && mode == 'xy') {
+        m.push('❌ النقطتين الاصليتين - الارقام غير صحيحه - نفس الارقام');
+      }
+
+      if (p.length > 0 && b.length > 0) {
+        let endIdx = (type == 'open') ? (b.length - 1) : 0;
+        let end = b[endIdx];
+        let last = p[p.length - 1];
+
+        if (mode == 'xy') {
+          let dx = last.x - end.x;
+          let dy = last.y - end.y;
+          let cl = Math.sqrt(dx * dx + dy * dy);
+          if (isFake(cl)) {
+            m.push('❌ تعذر حساب القفل - تأكد من إدخال X و Y');
+          } else if (cl > 0.5) {
+            m.push('❌ القفل = ' + cl.toFixed(3) + ' متر - الارقام غير صحيحه');
+          } else if (cl > 0.05) {
+            m.push('⚠️ القفل = ' + cl.toFixed(3) + ' متر - هيتصحح');
+          } else {
+            m.push('✅ القفل = ' + cl.toFixed(3) + ' متر - الارقام صحيحه');
+          }
+
+          if (p.length >= 1 && b.length >= 2 && type == 'open') {
+            let dx2 = p[0].x - b[1].x;
+            let dy2 = p[0].y - b[1].y;
+            let cl2 = Math.sqrt(dx2 * dx2 + dy2 * dy2);
+            if (!isFake(cl2)) {
+              if (cl2 > 0.5) { m.push('❌ اول مرصود مع تاني اصلي - الفرق = ' + cl2.toFixed(3) + ' متر - الارقام غير صحيحه'); }
+              else { m.push('✅ اول مرصود مع تاني اصلي - الفرق = ' + cl2.toFixed(3) + ' متر'); }
+            }
+          }
+        }
+
+        if (mode == 'z') {
+          let dz = last.z - end.z;
+          if (isFake(dz)) {
+            m.push('❌ تعذر حساب فرق المنسوب - تأكد من إدخال Z');
+          } else if (Math.abs(dz) > 0.05) {
+            m.push('❌ فرق المنسوب = ' + dz.toFixed(3) + ' متر - الارقام غير صحيحه');
+          } else {
+            m.push('✅ فرق المنسوب = ' + dz.toFixed(3) + ' متر');
+          }
+        }
+      }
+
+      let hasError = false;
+      for (let i = 0; i < m.length; i++) {
+        if (m[i].indexOf('❌') == 0) { hasError = true; }
+      }
+
+      isCheckValid = !hasError;
+      document.getElementById('btnCalc').disabled = !isCheckValid;
+
+      if (hasError) {
+        document.getElementById('btnExp').disabled = true;
+        m.push('<br><b>⛔ يوجد خطأ في البيانات — لا يمكن إجراء الحساب</b>');
+      } else {
+        m.push('<br><b>✅ الارقام صحيحه — اضغط احسب وصحّح</b>');
+      }
+      box.innerHTML = m.join('<br>');
+    }
+
+    function calc() {
+      smartCheck();
+      if (!isCheckValid) {
+        return;
+      }
+
+      let b = getBM();
+      let p = getP();
+      let namesP = getNamesP();
+      let s = b[0];
+      let e = (type == 'open') ? b[b.length - 1] : s;
+      let last = p[p.length - 1];
+
+      let Ex = last.x - e.x;
+      let Ey = last.y - e.y;
+      let Ez = last.z - e.z;
+      let n = p.length;
+
+      let d = document.getElementById('res');
+      d.style.display = 'block';
+      let o = document.getElementById('ob');
+      o.innerHTML = '';
+      window._L = [];
+      window._N = namesP;
+
+      if (mode == 'xy') {
+        let lin = Math.sqrt(Ex * Ex + Ey * Ey);
+        let dist = Math.sqrt((e.x - s.x) * (e.x - s.x) + (e.y - s.y) * (e.y - s.y));
+        let pr = lin > 0 ? Math.round(dist / lin) : 0;
+        d.innerHTML = 'الخطأ = ' + lin.toFixed(3) + ' متر | الدقة 1:' + pr;
+
+        document.querySelectorAll('.cX, .cY').forEach(el => el.style.display = '');
+        document.querySelectorAll('.cZ').forEach(el => el.style.display = 'none');
+
+        for (let i = 0; i < p.length; i++) {
+          let q = p[i];
+          let nx = q.x - Ex * (i + 1) / n;
+          let ny = q.y - Ey * (i + 1) / n;
+          window._L.push({ x: nx, y: ny, z: q.z });
+          o.innerHTML += `<tr>
+            <td><b>${namesP[i]}</b></td>
+            <td class="cX mono">${nx.toFixed(3)}</td>
+            <td class="cY mono">${ny.toFixed(3)}</td>
+            <td class="cZ mono" style="display:none"></td>
+          </tr>`;
+        }
+      } else {
+        d.innerHTML = 'فرق المنسوب = ' + Ez.toFixed(3) + ' متر';
+
+        document.querySelectorAll('.cX, .cY').forEach(el => el.style.display = 'none');
+        document.querySelectorAll('.cZ').forEach(el => el.style.display = '');
+
+        for (let i = 0; i < p.length; i++) {
+          let q = p[i];
+          let nz = q.z - Ez * (i + 1) / n;
+          window._L.push({ x: q.x, y: q.y, z: nz });
+          o.innerHTML += `<tr>
+            <td><b>${namesP[i]}</b></td>
+            <td class="cX mono" style="display:none"></td>
+            <td class="cY mono" style="display:none"></td>
+            <td class="cZ mono">${nz.toFixed(3)}</td>
+          </tr>`;
+        }
+      }
+      document.getElementById('out').style.display = 'block';
+      document.getElementById('btnExp').disabled = false;
+    }
+
+    function exp() {
+      if (!window._L || !isCheckValid) { return; }
+      let t = '';
+      if (mode == 'xy') { t = 'Point,X,Y\n'; } else { t = 'Point,Z\n'; }
+      for (let i = 0; i < window._L.length; i++) {
+        let r = window._L[i];
+        let nm = window._N[i] || ('P' + (i + 1));
+        if (mode == 'xy') { t += nm + ',' + r.x.toFixed(3) + ',' + r.y.toFixed(3) + '\n'; }
+        else { t += nm + ',' + r.z.toFixed(3) + '\n'; }
+      }
+      let a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(['\ufeff' + t], { type: 'text/csv;charset=utf-8;' }));
+      a.download = 'traverse.csv';
+      a.click();
+    }
+
+    function fillSample() {
+      document.getElementById('bmBody').innerHTML = '';
+      document.getElementById('pBody').innerHTML = '';
+      if (mode === 'xy') {
+        aBM('BM1', '450120.500', '2730410.200', '');
+        aBM('BM2', '450320.500', '2730610.200', '');
+        aP('P1', '450320.515', '2730610.210', '');
+        aP('P2', '450220.400', '2730520.100', '');
+        aP('P3', '450320.525', '2730610.220', '');
+      } else {
+        aBM('BM1', '', '', '100.000');
+        aBM('BM2', '', '', '102.500');
+        aP('P1', '', '', '101.120');
+        aP('P2', '', '', '102.518');
+      }
+      smartCheck();
+    }
+
+    aBM('BM1', '', '', '');
+    aBM('BM2', '', '', '');
+    aP();
+    aP();
+    upd();
+  </script>
+</body>
+</html>
